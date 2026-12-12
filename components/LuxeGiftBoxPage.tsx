@@ -222,8 +222,157 @@ export function LuxeGiftBoxPage() {
       </motion.header>
 
       <main className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
-        {/* 2. Asymmetric Editorial Split Hero */}
-        <section className="grid grid-cols-1 gap-8 pt-10 pb-12 lg:grid-cols-12 lg:items-center lg:gap-10 lg:pt-16 lg:pb-16">
+        {/* 2. Mobile Magazine-Cover Poster Hero (< lg) */}
+        <motion.section
+          initial={{ opacity: 0, y: 16, filter: "blur(5px)" }}
+          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          transition={{ duration: 0.85, ease: EASE, delay: 0.22 }}
+          className="pt-4 pb-8 lg:hidden"
+        >
+          <div className="relative overflow-hidden rounded-[30px] border border-white/[0.1] bg-[#151518] shadow-[0_28px_70px_-24px_rgba(0,0,0,0.9)]">
+            {/* Full-bleed moody background photo with live 01/03 switcher */}
+            <div className="relative min-h-[540px] w-full">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={`mob-${heroBox.id}`}
+                  initial={{ opacity: 0, scale: 1.05 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.99 }}
+                  transition={{ duration: 0.5, ease: EASE }}
+                  className="absolute inset-0"
+                >
+                  <Image
+                    src={heroBox.image}
+                    alt={heroBox.name[lang]}
+                    fill
+                    priority
+                    sizes="94vw"
+                    className="object-cover brightness-[0.82] contrast-[1.08] saturate-[0.86] sepia-[0.08]"
+                  />
+                </motion.div>
+              </AnimatePresence>
+
+              {/* Editorial dark gradient scrim */}
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0C0C0E] via-[#0C0C0E]/60 to-[#0C0C0E]/20" />
+
+              {/* Top poster controls */}
+              <div className="relative z-10 flex items-center justify-between p-4">
+                <button
+                  type="button"
+                  onClick={() => setSelectedBox(heroBox)}
+                  className="inline-flex items-center gap-2 rounded-full border border-white/[0.14] bg-[#0C0C0E]/65 px-3 py-1.5 text-[11px] font-medium text-[#F4F4F5] backdrop-blur-md"
+                >
+                  <span className="text-[#E5C185]">
+                    0{heroIdx + 1}/0{featuredBoxes.length}
+                  </span>
+                  <span className="h-3 w-px bg-white/15" />
+                  <span>{heroBox.name[lang]}</span>
+                  <ArrowUpRight className="h-3 w-3 text-[#E5C185]" />
+                </button>
+
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setHeroIdx(
+                        (i) =>
+                          (i - 1 + featuredBoxes.length) % featuredBoxes.length
+                      )
+                    }
+                    aria-label="Previous featured box"
+                    className="flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.14] bg-[#0C0C0E]/65 text-[#F4F4F5] backdrop-blur-md"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setHeroIdx((i) => (i + 1) % featuredBoxes.length)
+                    }
+                    aria-label="Next featured box"
+                    className="flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.14] bg-[#0C0C0E]/65 text-[#F4F4F5] backdrop-blur-md"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Bottom editorial copy overlaid on the poster */}
+              <div className="relative z-10 mt-32 px-5 pb-6">
+                <div className="inline-flex items-center gap-2">
+                  <span className="h-px w-5 bg-[#E5C185]/80" />
+                  <SwapText
+                    swapKey={`m-hero-eye-${lang}`}
+                    className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#E5C185]"
+                  >
+                    {t.hero.eyebrow}
+                  </SwapText>
+                </div>
+
+                <SwapBlock swapKey={`m-hero-h-${lang}`} className="mt-3">
+                  <h1 className="font-serif text-[34px] font-medium leading-[1.05] tracking-[-0.02em] text-[#F4F4F5]">
+                    {t.hero.titleStart}{" "}
+                    <span className="italic text-[#E5C185]">
+                      {t.hero.titleAccent}
+                    </span>
+                  </h1>
+                  <p className="mt-3 text-[13.5px] leading-relaxed text-[#F4F4F5]/75">
+                    {t.hero.subtitle}
+                  </p>
+                </SwapBlock>
+
+                <div className="mt-5 grid grid-cols-[1fr_auto] gap-2">
+                  <a
+                    href="#catalog"
+                    className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#E5C185] px-5 text-[13.5px] font-semibold text-[#0C0C0E] shadow-[0_12px_30px_-10px_rgba(229,193,133,0.45)] active:scale-[0.98]"
+                  >
+                    <SwapText swapKey={`m-hero-cta-${lang}`}>
+                      {t.hero.cta}
+                    </SwapText>
+                    <ArrowRight className="h-4 w-4" />
+                  </a>
+                  <a
+                    href="#custom-order"
+                    className="inline-flex min-h-[48px] items-center justify-center rounded-full border border-white/[0.18] bg-[#0C0C0E]/60 px-4 text-[13px] font-medium text-[#F4F4F5] backdrop-blur-md active:scale-[0.98]"
+                  >
+                    {lang === "ru" ? "Подбор" : "Selectare"}
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Compact atelier specs pill strip below poster */}
+          <div className="mt-3 grid grid-cols-3 divide-x divide-white/[0.08] rounded-2xl border border-white/[0.08] bg-[#151518] py-3 text-center">
+            <div>
+              <p className="font-serif text-[18px] font-medium text-[#F4F4F5]">
+                2h
+              </p>
+              <p className="text-[10.5px] text-[#A1A1AA]">
+                {lang === "ru" ? "Кишинёв" : "Chișinău"}
+              </p>
+            </div>
+            <div>
+              <p className="font-serif text-[18px] font-medium text-[#E5C185]">
+                0 MDL
+              </p>
+              <p className="text-[10.5px] text-[#A1A1AA]">
+                {lang === "ru" ? "открытка" : "felicitare"}
+              </p>
+            </div>
+            <div>
+              <p className="font-serif text-[18px] font-medium text-[#F4F4F5]">
+                40 min
+              </p>
+              <p className="text-[10.5px] text-[#A1A1AA]">
+                {lang === "ru" ? "сборка" : "asamblare"}
+              </p>
+            </div>
+          </div>
+        </motion.section>
+
+        {/* 2. Desktop Asymmetric Editorial Split Hero (lg+) */}
+        <section className="hidden grid-cols-12 items-center gap-10 pt-16 pb-16 lg:grid">
           {/* Left Editorial Typography */}
           <motion.div
             initial={{ opacity: 0, y: 18, filter: "blur(5px)" }}
