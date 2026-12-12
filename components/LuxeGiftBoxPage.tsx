@@ -329,7 +329,7 @@ export function LuxeGiftBoxPage() {
                       fill
                       priority
                       sizes="(max-width: 1024px) 92vw, 440px"
-                      className="object-cover"
+                      className="object-cover brightness-[0.9] contrast-[1.06] saturate-[0.86] sepia-[0.08]"
                     />
                   </motion.div>
                 </AnimatePresence>
@@ -474,8 +474,14 @@ export function LuxeGiftBoxPage() {
             </div>
           </div>
 
-          {/* Asymmetric Bento Grid */}
-          <div className="mt-8">
+          {/* Mobile editorial swipe hint */}
+          <p className="mt-6 flex items-center justify-between text-[11px] font-medium uppercase tracking-[0.14em] text-[#E5C185]/75 lg:hidden">
+            <span>{lang === "ru" ? "← Свайпайте коллекцию →" : "← Glisează colecția →"}</span>
+            <span>0{filteredBoxes.length}</span>
+          </p>
+
+          {/* Mobile Horizontal Snap-Lookbook / Desktop Asymmetric Bento Grid */}
+          <div className="mt-3 lg:mt-8">
             <AnimatePresence mode="wait">
               {filteredBoxes.length > 0 ? (
                 <motion.div
@@ -484,7 +490,7 @@ export function LuxeGiftBoxPage() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
                   transition={{ duration: 0.3, ease: EASE }}
-                  className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12"
+                  className="-mx-4 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:grid lg:grid-cols-12 lg:gap-4 lg:overflow-visible lg:px-0 lg:pb-0"
                 >
                   {filteredBoxes.map((box, idx) => {
                     const spanClass = isEditorialFull
@@ -504,7 +510,7 @@ export function LuxeGiftBoxPage() {
                           delay: idx * 0.06,
                           ease: EASE,
                         }}
-                        className={spanClass}
+                        className={`w-[82vw] max-w-[320px] shrink-0 snap-center lg:w-auto lg:max-w-none lg:shrink ${spanClass}`}
                       >
                         <LuxeCard className="h-full">
                           <article
@@ -514,8 +520,8 @@ export function LuxeGiftBoxPage() {
                             <div
                               className={`relative w-full overflow-hidden bg-[#0C0C0E] ${
                                 isWide
-                                  ? "aspect-[16/10] lg:aspect-[16/9]"
-                                  : "aspect-[4/3]"
+                                  ? "aspect-[4/4.3] lg:aspect-[16/9]"
+                                  : "aspect-[4/4.3] lg:aspect-[4/3]"
                               }`}
                             >
                               <Image
@@ -524,10 +530,10 @@ export function LuxeGiftBoxPage() {
                                 fill
                                 sizes={
                                   isWide
-                                    ? "(max-width: 1024px) 92vw, 640px"
-                                    : "(max-width: 1024px) 92vw, 440px"
+                                    ? "(max-width: 1024px) 84vw, 640px"
+                                    : "(max-width: 1024px) 84vw, 440px"
                                 }
-                                className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover/box:scale-105"
+                                className="object-cover brightness-[0.9] contrast-[1.06] saturate-[0.86] sepia-[0.08] transition-transform duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover/box:scale-105"
                               />
                               <div className="absolute inset-0 bg-gradient-to-t from-[#151518] via-[#151518]/15 to-transparent" />
 
@@ -731,7 +737,7 @@ export function LuxeGiftBoxPage() {
       </main>
 
       {/* 6. Footer */}
-      <footer className="relative z-10 mt-6 border-t border-white/[0.07] bg-[#0F0F12]">
+      <footer className="relative z-10 mt-6 border-t border-white/[0.07] bg-[#0F0F12] pb-24 lg:pb-0">
         <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-9 sm:px-6 md:flex-row md:items-center md:justify-between">
           <div>
             <div className="flex items-center gap-2.5">
@@ -793,6 +799,38 @@ export function LuxeGiftBoxPage() {
           </div>
         </div>
       </footer>
+
+      {/* Mobile Floating Atelier Dock */}
+      <nav
+        aria-label="Mobile quick dock"
+        className="fixed bottom-4 left-1/2 z-30 flex -translate-x-1/2 items-center gap-1 rounded-full border border-white/[0.12] bg-[#151518]/85 p-1.5 shadow-[0_18px_50px_-14px_rgba(0,0,0,0.9)] backdrop-blur-xl lg:hidden"
+      >
+        <a
+          href="#catalog"
+          className="rounded-full px-3.5 py-2 text-[12px] font-medium text-[#F4F4F5] transition-colors hover:bg-white/[0.08]"
+        >
+          {t.nav.catalog}
+        </a>
+        <a
+          href="#custom-order"
+          className="rounded-full px-3.5 py-2 text-[12px] font-medium text-[#A1A1AA] transition-colors hover:bg-white/[0.08] hover:text-[#F4F4F5]"
+        >
+          {lang === "ru" ? "Подбор" : "Selectare"}
+        </a>
+        <a
+          href={buildTelegramUrl(
+            lang === "ru"
+              ? "Здравствуйте! Хочу заказать подарочный бокс."
+              : "Bună ziua! Doresc să comand o cutie cadou."
+          )}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 rounded-full bg-[#E5C185] px-4 py-2 text-[12px] font-semibold text-[#0C0C0E]"
+        >
+          <Send className="h-3 w-3" />
+          <span>Telegram</span>
+        </a>
+      </nav>
 
       {/* Box Detail Modal */}
       <BoxDetailModal
