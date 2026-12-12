@@ -559,11 +559,11 @@ export function LuxeGiftBoxPage() {
             </SwapBlock>
 
             {/* Filter controls */}
-            <div className="flex flex-col gap-2.5 sm:items-end">
+            <div className="flex flex-col items-start gap-2.5 sm:items-end">
               <div
                 role="tablist"
                 aria-label="Gift box categories"
-                className="flex flex-wrap gap-1 rounded-full border border-white/[0.08] bg-[#151518] p-1"
+                className="inline-flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto rounded-full border border-white/[0.08] bg-[#151518] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               >
                 {t.catalog.categories.map((c) => {
                   const active = category === c.key;
@@ -574,7 +574,7 @@ export function LuxeGiftBoxPage() {
                       aria-selected={active}
                       type="button"
                       onClick={() => setCategory(c.key)}
-                      className={`relative z-10 min-h-[38px] cursor-pointer whitespace-nowrap rounded-full px-4 text-[13px] font-medium transition-colors ${
+                      className={`relative z-10 min-h-[38px] shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3.5 text-[12.5px] font-medium transition-colors sm:px-4 sm:text-[13px] ${
                         active
                           ? "text-[#0C0C0E]"
                           : "text-[#A1A1AA] hover:text-[#F4F4F5]"
@@ -599,7 +599,7 @@ export function LuxeGiftBoxPage() {
                 })}
               </div>
 
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex max-w-full flex-nowrap gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:overflow-visible sm:pb-0">
                 {t.catalog.budgets.map((b) => {
                   const active = budget === b.key;
                   return (
