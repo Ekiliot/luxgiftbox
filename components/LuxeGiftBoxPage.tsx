@@ -231,7 +231,7 @@ export function LuxeGiftBoxPage() {
         >
           <div className="relative overflow-hidden rounded-[30px] border border-white/[0.1] bg-[#151518] shadow-[0_28px_70px_-24px_rgba(0,0,0,0.9)]">
             {/* Full-bleed moody background photo with live 01/03 switcher */}
-            <div className="relative min-h-[540px] w-full">
+            <div className="relative flex min-h-[540px] w-full flex-col justify-between">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={`mob-${heroBox.id}`}
@@ -298,7 +298,7 @@ export function LuxeGiftBoxPage() {
               </div>
 
               {/* Bottom editorial copy overlaid on the poster */}
-              <div className="relative z-10 mt-32 px-5 pb-6">
+              <div className="relative z-10 mt-auto px-5 pt-24 pb-5">
                 <div className="inline-flex items-center gap-2">
                   <span className="h-px w-5 bg-[#E5C185]/80" />
                   <SwapText
