@@ -5,12 +5,13 @@ import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
-  Clock,
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
   Gift,
   RotateCcw,
   Send,
   Star,
-  Truck,
 } from "lucide-react";
 import {
   BudgetFilter,
@@ -23,19 +24,44 @@ import {
   UI_TEXT,
 } from "@/data/boxes";
 import { LuxeLogo } from "./LuxeLogo";
+import { LuxeCard } from "./LuxeCard";
+import { SmoothScroll } from "./SmoothScroll";
 import { BoxDetailModal } from "./BoxDetailModal";
 import { QuickSelectionForm } from "./QuickSelectionForm";
 import { SwapBlock, SwapText } from "./Swap";
 
 const EASE = [0.4, 0, 0.2, 1] as const;
 
+// Asymmetric editorial lookbook spans when all 6 boxes are visible
+const EDITORIAL_SPANS = [
+  "lg:col-span-7",
+  "lg:col-span-5",
+  "lg:col-span-5",
+  "lg:col-span-7",
+  "lg:col-span-6",
+  "lg:col-span-6",
+];
+
+const HERO_FEATURED_IDS = ["botanical-amber", "noir-reserve", "artisan-spa"];
+
 export function LuxeGiftBoxPage() {
   const [lang, setLang] = useState<Language>("ru");
   const [category, setCategory] = useState<CategoryFilter>("all");
   const [budget, setBudget] = useState<BudgetFilter>("all");
   const [selectedBox, setSelectedBox] = useState<GiftBox | null>(null);
+  const [heroIdx, setHeroIdx] = useState(0);
+  const [hoveredAdv, setHoveredAdv] = useState<number | null>(null);
 
   const t = UI_TEXT[lang];
+
+  const featuredBoxes = useMemo(
+    () =>
+      HERO_FEATURED_IDS.map((id) =>
+        GIFT_BOXES.find((b) => b.id === id)
+      ).filter((b): b is GiftBox => Boolean(b)),
+    []
+  );
+  const heroBox = featuredBoxes[heroIdx] ?? GIFT_BOXES[0];
 
   const filteredBoxes = useMemo(() => {
     return GIFT_BOXES.filter((box) => {
@@ -45,38 +71,88 @@ export function LuxeGiftBoxPage() {
     });
   }, [category, budget]);
 
-  const advantageIcons = [Clock, Gift, Truck];
+  const isEditorialFull = category === "all" && budget === "all";
 
   return (
     <div className="relative min-h-screen overflow-x-clip bg-[#0C0C0E] text-[#F4F4F5]">
-      {/* Subtle choreographed champagne ambient glow (starts at 0, zero SSR flash) */}
+      <SmoothScroll />
+
+      {/* Subtle tactile matte paper grain */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-50 opacity-[0.026] mix-blend-overlay"
+        style={{
+          backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`,
+        }}
+      />
+
+      {/* Choreographed warm champagne top light (zero SSR flash) */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 overflow-hidden"
       >
         <motion.div
-          initial={{ opacity: 0, scale: 0.92 }}
+          initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1.1, ease: EASE }}
-          className="absolute -top-48 left-1/2 h-[480px] w-[720px] -translate-x-1/2"
+          className="absolute -top-48 left-1/2 h-[500px] w-[760px] -translate-x-1/2"
         >
-          <div className="h-full w-full rounded-full bg-[#E5C185] opacity-[0.06] blur-[150px]" />
+          <div className="h-full w-full rounded-full bg-[#E5C185] opacity-[0.06] blur-[160px]" />
         </motion.div>
       </div>
 
-      {/* 1. Sticky Header */}
-      <header className="sticky top-0 z-40 border-b border-white/[0.07] bg-[#0C0C0E]/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
-          <a href="#" className="flex shrink-0 items-center gap-2.5">
-            <LuxeLogo className="h-9 w-9" />
-            <span className="whitespace-nowrap font-serif text-[18px] font-semibold tracking-[0.1em] text-[#F4F4F5]">
+      {/* 4-layer invisible progressive top blur behind floating header */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 top-0 z-30 h-28"
+      >
+        <div
+          className="absolute inset-0 backdrop-blur-[1.5px]"
+          style={{
+            maskImage:
+              "linear-gradient(to bottom, black 0%, black 55%, transparent 100%)",
+            WebkitMaskImage:
+              "linear-gradient(to bottom, black 0%, black 55%, transparent 100%)",
+          }}
+        />
+        <div
+          className="absolute inset-0 backdrop-blur-[4px]"
+          style={{
+            maskImage:
+              "linear-gradient(to bottom, black 0%, black 32%, transparent 78%)",
+            WebkitMaskImage:
+              "linear-gradient(to bottom, black 0%, black 32%, transparent 78%)",
+          }}
+        />
+        <div
+          className="absolute inset-0 backdrop-blur-[9px]"
+          style={{
+            maskImage: "linear-gradient(to bottom, black 0%, transparent 50%)",
+            WebkitMaskImage:
+              "linear-gradient(to bottom, black 0%, transparent 50%)",
+          }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0C0C0E]/75 via-[#0C0C0E]/20 to-transparent" />
+      </div>
+
+      {/* 1. Floating Glass Pill Header */}
+      <motion.header
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.7, ease: EASE, delay: 0.15 }}
+        className="sticky top-3 z-40 mx-auto max-w-6xl px-4 sm:px-6"
+      >
+        <div className="flex items-center justify-between gap-2 rounded-full border border-white/[0.09] bg-[#151518]/75 px-3 py-2 shadow-[0_18px_50px_-24px_rgba(0,0,0,0.85)] backdrop-blur-xl sm:px-4">
+          <a href="#" className="flex shrink-0 items-center gap-2.5 pl-1">
+            <LuxeLogo className="h-8 w-8" />
+            <span className="whitespace-nowrap font-serif text-[16px] font-semibold tracking-[0.12em] text-[#F4F4F5] sm:text-[17px]">
               LUXE BOX
             </span>
           </a>
 
           <nav
             aria-label="Primary navigation"
-            className="hidden items-center gap-7 text-[13.5px] font-medium text-[#A1A1AA] md:flex"
+            className="hidden items-center gap-7 text-[13px] font-medium text-[#A1A1AA] md:flex"
           >
             <a
               href="#catalog"
@@ -102,7 +178,7 @@ export function LuxeGiftBoxPage() {
             <div
               role="group"
               aria-label="Language switcher"
-              className="inline-flex items-center rounded-xl border border-white/[0.08] bg-[#151518] p-0.5"
+              className="inline-flex items-center rounded-full border border-white/[0.08] bg-[#0C0C0E] p-0.5"
             >
               {(["ru", "ro"] as const).map((code) => {
                 const active = lang === code;
@@ -112,7 +188,7 @@ export function LuxeGiftBoxPage() {
                     type="button"
                     whileTap={{ scale: 0.94 }}
                     onClick={() => setLang(code)}
-                    className={`relative z-10 min-h-[36px] min-w-[36px] cursor-pointer rounded-lg px-2.5 text-[11.5px] font-semibold uppercase tracking-[0.06em] transition-colors ${
+                    className={`relative z-10 min-h-[34px] min-w-[34px] cursor-pointer rounded-full px-2.5 text-[11px] font-semibold uppercase tracking-[0.06em] transition-colors ${
                       active
                         ? "text-[#0C0C0E]"
                         : "text-[#A1A1AA] hover:text-[#F4F4F5]"
@@ -126,7 +202,7 @@ export function LuxeGiftBoxPage() {
                           stiffness: 420,
                           damping: 32,
                         }}
-                        className="absolute inset-0 -z-10 rounded-lg bg-[#E5C185]"
+                        className="absolute inset-0 -z-10 rounded-full bg-[#E5C185]"
                       />
                     )}
                     {code}
@@ -137,65 +213,195 @@ export function LuxeGiftBoxPage() {
 
             <a
               href="#custom-order"
-              className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#E5C185] px-4 text-[13px] font-semibold text-[#0C0C0E] transition-colors hover:bg-[#EED09D] active:scale-[0.98]"
+              className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#E5C185] px-4 text-[12.5px] font-semibold text-[#0C0C0E] transition-colors hover:bg-[#EED09D] active:scale-[0.98]"
             >
               <SwapText swapKey={`nav-ord-${lang}`}>{t.nav.orderBtn}</SwapText>
             </a>
           </div>
         </div>
-      </header>
+      </motion.header>
 
       <main className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
-        {/* 2. Hero Section */}
-        <motion.section
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.75, ease: EASE, delay: 0.15 }}
-          className="pt-14 pb-12 text-center sm:pt-20 sm:pb-16"
-        >
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#E5C185]/25 bg-[#E5C185]/[0.07] px-4 py-1.5 text-[12px] font-medium tracking-[0.08em] uppercase text-[#E5C185]">
-            <SwapText swapKey={`hero-eye-${lang}`}>{t.hero.eyebrow}</SwapText>
-          </div>
-
-          <SwapBlock swapKey={`hero-h-${lang}`} className="mx-auto mt-6 max-w-3xl">
-            <h1 className="font-serif text-[36px] font-medium leading-[1.08] tracking-[-0.02em] text-[#F4F4F5] sm:text-[54px] lg:text-[62px]">
-              {t.hero.titleStart}{" "}
-              <span className="italic text-[#E5C185]">{t.hero.titleAccent}</span>
-            </h1>
-            <p className="mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-[#A1A1AA] sm:text-[16.5px]">
-              {t.hero.subtitle}
-            </p>
-          </SwapBlock>
-
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <motion.a
-              href="#catalog"
-              whileHover={{ y: -2 }}
-              whileTap={{ scale: 0.98 }}
-              className="group inline-flex min-h-[50px] items-center gap-2 whitespace-nowrap rounded-2xl bg-[#E5C185] px-7 text-[14.5px] font-semibold text-[#0C0C0E] shadow-[0_14px_34px_-14px_rgba(229,193,133,0.45)] transition-colors hover:bg-[#EED09D]"
-            >
-              <SwapText swapKey={`hero-cta-${lang}`}>{t.hero.cta}</SwapText>
-              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-            </motion.a>
-
-            <motion.a
-              href="#custom-order"
-              whileHover={{ y: -2 }}
-              whileTap={{ scale: 0.98 }}
-              className="inline-flex min-h-[50px] items-center whitespace-nowrap rounded-2xl border border-white/[0.12] bg-[#151518] px-6 text-[14px] font-medium text-[#F4F4F5] transition-colors hover:border-[#E5C185]/45"
-            >
-              <SwapText swapKey={`hero-sec-${lang}`}>
-                {t.hero.secondaryCta}
+        {/* 2. Asymmetric Editorial Split Hero */}
+        <section className="grid grid-cols-1 gap-8 pt-10 pb-12 lg:grid-cols-12 lg:items-center lg:gap-10 lg:pt-16 lg:pb-16">
+          {/* Left Editorial Typography */}
+          <motion.div
+            initial={{ opacity: 0, y: 18, filter: "blur(5px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            transition={{ duration: 0.85, ease: EASE, delay: 0.25 }}
+            className="lg:col-span-7"
+          >
+            <div className="inline-flex items-center gap-2.5">
+              <span className="h-px w-7 bg-[#E5C185]/70" />
+              <SwapText
+                swapKey={`hero-eye-${lang}`}
+                className="text-[11.5px] font-semibold uppercase tracking-[0.2em] text-[#E5C185]"
+              >
+                {t.hero.eyebrow}
               </SwapText>
-            </motion.a>
-          </div>
-        </motion.section>
+            </div>
 
-        {/* 3. Catalog with Category & Budget Filters */}
-        <section id="catalog" className="scroll-mt-24 py-8 sm:py-10">
+            <SwapBlock swapKey={`hero-h-${lang}`} className="mt-5">
+              <h1 className="font-serif text-[38px] font-medium leading-[1.04] tracking-[-0.02em] text-[#F4F4F5] sm:text-[52px] lg:text-[60px]">
+                {t.hero.titleStart}{" "}
+                <span className="italic text-[#E5C185]">
+                  {t.hero.titleAccent}
+                </span>
+              </h1>
+              <p className="mt-5 max-w-lg text-[15px] leading-relaxed text-[#A1A1AA] sm:text-[16px]">
+                {t.hero.subtitle}
+              </p>
+            </SwapBlock>
+
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <motion.a
+                href="#catalog"
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.98 }}
+                className="group inline-flex min-h-[50px] items-center gap-2 whitespace-nowrap rounded-full bg-[#E5C185] px-7 text-[14px] font-semibold text-[#0C0C0E] shadow-[0_14px_34px_-14px_rgba(229,193,133,0.45)] transition-colors hover:bg-[#EED09D]"
+              >
+                <SwapText swapKey={`hero-cta-${lang}`}>{t.hero.cta}</SwapText>
+                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+              </motion.a>
+
+              <motion.a
+                href="#custom-order"
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.98 }}
+                className="inline-flex min-h-[50px] items-center whitespace-nowrap rounded-full border border-white/[0.12] bg-[#151518] px-6 text-[13.5px] font-medium text-[#F4F4F5] transition-colors hover:border-[#E5C185]/45"
+              >
+                <SwapText swapKey={`hero-sec-${lang}`}>
+                  {t.hero.secondaryCta}
+                </SwapText>
+              </motion.a>
+            </div>
+
+            {/* Subtle atelier numbers strip */}
+            <div className="mt-9 grid max-w-md grid-cols-3 gap-4 border-t border-white/[0.07] pt-5">
+              <div>
+                <p className="font-serif text-[24px] font-medium text-[#F4F4F5]">
+                  2h
+                </p>
+                <p className="text-[11.5px] text-[#A1A1AA]">
+                  {lang === "ru" ? "доставка Кишинёв" : "livrare Chișinău"}
+                </p>
+              </div>
+              <div>
+                <p className="font-serif text-[24px] font-medium text-[#E5C185]">
+                  0 MDL
+                </p>
+                <p className="text-[11.5px] text-[#A1A1AA]">
+                  {lang === "ru" ? "открытка в подарок" : "felicitare cadou"}
+                </p>
+              </div>
+              <div>
+                <p className="font-serif text-[24px] font-medium text-[#F4F4F5]">
+                  40 min
+                </p>
+                <p className="text-[11.5px] text-[#A1A1AA]">
+                  {lang === "ru" ? "ручная сборка" : "asamblare manuală"}
+                </p>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Right Interactive Atelier Showcase Card */}
+          <motion.div
+            initial={{ opacity: 0, y: 22, filter: "blur(6px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            transition={{ duration: 0.9, ease: EASE, delay: 0.34 }}
+            className="lg:col-span-5"
+          >
+            <LuxeCard className="p-3.5">
+              <div className="relative aspect-[4/4.5] w-full overflow-hidden rounded-[20px] bg-[#0C0C0E]">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={heroBox.id}
+                    initial={{ opacity: 0, scale: 1.04 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.98 }}
+                    transition={{ duration: 0.45, ease: EASE }}
+                    className="relative h-full w-full"
+                  >
+                    <Image
+                      src={heroBox.image}
+                      alt={heroBox.name[lang]}
+                      fill
+                      priority
+                      sizes="(max-width: 1024px) 92vw, 440px"
+                      className="object-cover"
+                    />
+                  </motion.div>
+                </AnimatePresence>
+
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0C0C0E]/90 via-[#0C0C0E]/20 to-transparent" />
+
+                {/* Top showcase bar: index + prev/next */}
+                <div className="absolute inset-x-3.5 top-3.5 flex items-center justify-between">
+                  <span className="rounded-full border border-white/[0.14] bg-[#0C0C0E]/70 px-3 py-1 text-[11px] font-medium tracking-[0.12em] text-[#E5C185] backdrop-blur-md">
+                    0{heroIdx + 1} / 0{featuredBoxes.length}
+                  </span>
+
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setHeroIdx(
+                          (i) =>
+                            (i - 1 + featuredBoxes.length) %
+                            featuredBoxes.length
+                        )
+                      }
+                      aria-label="Previous featured box"
+                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/[0.14] bg-[#0C0C0E]/70 text-[#F4F4F5] backdrop-blur-md transition-colors hover:border-[#E5C185]/60 hover:text-[#E5C185]"
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setHeroIdx((i) => (i + 1) % featuredBoxes.length)
+                      }
+                      aria-label="Next featured box"
+                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/[0.14] bg-[#0C0C0E]/70 text-[#F4F4F5] backdrop-blur-md transition-colors hover:border-[#E5C185]/60 hover:text-[#E5C185]"
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Bottom info overlay */}
+                <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-3">
+                  <div>
+                    <p className="font-serif text-[26px] font-medium leading-tight text-[#F4F4F5]">
+                      {heroBox.name[lang]}
+                    </p>
+                    <p className="mt-0.5 text-[14px] font-semibold text-[#E5C185]">
+                      {heroBox.price.toLocaleString("ru-RU")} MDL
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setSelectedBox(heroBox)}
+                    className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-white/[0.18] bg-white/[0.1] px-4 text-[12.5px] font-semibold text-[#F4F4F5] backdrop-blur-md transition-colors hover:border-[#E5C185] hover:bg-[#E5C185] hover:text-[#0C0C0E]"
+                  >
+                    <SwapText swapKey={`hero-det-${lang}`}>
+                      {t.catalog.detailsBtn}
+                    </SwapText>
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            </LuxeCard>
+          </motion.div>
+        </section>
+
+        {/* 3. Asymmetric Editorial Lookbook Catalog */}
+        <section id="catalog" className="scroll-mt-24 py-8 sm:py-12">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <SwapBlock swapKey={`cat-h-${lang}`}>
-              <h2 className="font-serif text-[32px] font-medium leading-tight text-[#F4F4F5] sm:text-[38px]">
+              <h2 className="font-serif text-[32px] font-medium leading-tight text-[#F4F4F5] sm:text-[40px]">
                 {t.catalog.title}
               </h2>
               <p className="mt-1.5 text-[14px] text-[#A1A1AA]">
@@ -205,11 +411,10 @@ export function LuxeGiftBoxPage() {
 
             {/* Filter controls */}
             <div className="flex flex-col gap-2.5 sm:items-end">
-              {/* Category tabs */}
               <div
                 role="tablist"
                 aria-label="Gift box categories"
-                className="flex flex-wrap gap-1.5 rounded-2xl border border-white/[0.08] bg-[#151518] p-1"
+                className="flex flex-wrap gap-1 rounded-full border border-white/[0.08] bg-[#151518] p-1"
               >
                 {t.catalog.categories.map((c) => {
                   const active = category === c.key;
@@ -220,7 +425,7 @@ export function LuxeGiftBoxPage() {
                       aria-selected={active}
                       type="button"
                       onClick={() => setCategory(c.key)}
-                      className={`relative z-10 min-h-[38px] cursor-pointer whitespace-nowrap rounded-xl px-3.5 text-[13px] font-medium transition-colors ${
+                      className={`relative z-10 min-h-[38px] cursor-pointer whitespace-nowrap rounded-full px-4 text-[13px] font-medium transition-colors ${
                         active
                           ? "text-[#0C0C0E]"
                           : "text-[#A1A1AA] hover:text-[#F4F4F5]"
@@ -234,7 +439,7 @@ export function LuxeGiftBoxPage() {
                             stiffness: 400,
                             damping: 32,
                           }}
-                          className="absolute inset-0 -z-10 rounded-xl bg-[#E5C185]"
+                          className="absolute inset-0 -z-10 rounded-full bg-[#E5C185]"
                         />
                       )}
                       <SwapText swapKey={`cat-${c.key}-${lang}`}>
@@ -245,7 +450,6 @@ export function LuxeGiftBoxPage() {
                 })}
               </div>
 
-              {/* Budget chips */}
               <div className="flex flex-wrap gap-1.5">
                 {t.catalog.budgets.map((b) => {
                   const active = budget === b.key;
@@ -254,7 +458,7 @@ export function LuxeGiftBoxPage() {
                       key={b.key}
                       type="button"
                       onClick={() => setBudget(b.key)}
-                      className={`min-h-[34px] cursor-pointer whitespace-nowrap rounded-full border px-3 text-[12px] font-medium transition-colors ${
+                      className={`min-h-[34px] cursor-pointer whitespace-nowrap rounded-full border px-3.5 text-[12px] font-medium transition-colors ${
                         active
                           ? "border-[#E5C185]/70 bg-[#E5C185]/15 text-[#E5C185]"
                           : "border-white/[0.08] bg-[#151518] text-[#A1A1AA] hover:border-white/[0.2] hover:text-[#F4F4F5]"
@@ -270,7 +474,7 @@ export function LuxeGiftBoxPage() {
             </div>
           </div>
 
-          {/* 6 Box Cards Grid */}
+          {/* Asymmetric Bento Grid */}
           <div className="mt-8">
             <AnimatePresence mode="wait">
               {filteredBoxes.length > 0 ? (
@@ -279,80 +483,116 @@ export function LuxeGiftBoxPage() {
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.25, ease: EASE }}
-                  className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+                  transition={{ duration: 0.3, ease: EASE }}
+                  className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12"
                 >
-                  {filteredBoxes.map((box, idx) => (
-                    <motion.article
-                      key={box.id}
-                      initial={{ opacity: 0, y: 16 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true, amount: 0.15 }}
-                      transition={{
-                        duration: 0.55,
-                        delay: idx * 0.06,
-                        ease: EASE,
-                      }}
-                      whileHover={{ y: -4 }}
-                      className="group flex flex-col overflow-hidden rounded-[24px] border border-white/[0.08] bg-[#151518] transition-colors duration-300 hover:border-[#E5C185]/35"
-                    >
-                      <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0C0C0E]">
-                        <Image
-                          src={box.image}
-                          alt={box.name[lang]}
-                          fill
-                          sizes="(max-width: 640px) 94vw, (max-width: 1024px) 46vw, 360px"
-                          className="object-cover transition-transform duration-700 ease-out group-hover:scale-106"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#151518]/80 via-transparent to-transparent" />
-                        {box.tag && (
-                          <span className="absolute top-3.5 left-3.5 rounded-full border border-[#E5C185]/35 bg-[#0C0C0E]/75 px-3 py-1 text-[11px] font-medium tracking-[0.04em] text-[#E5C185] backdrop-blur-md">
-                            <SwapText swapKey={`tag-${box.id}-${lang}`}>
-                              {box.tag[lang]}
-                            </SwapText>
-                          </span>
-                        )}
-                      </div>
+                  {filteredBoxes.map((box, idx) => {
+                    const spanClass = isEditorialFull
+                      ? EDITORIAL_SPANS[idx] ?? "lg:col-span-6"
+                      : "lg:col-span-4";
+                    const isWide =
+                      isEditorialFull && (idx === 0 || idx === 3);
 
-                      <div className="flex flex-1 flex-col justify-between p-5">
-                        <div>
-                          <div className="flex items-baseline justify-between gap-2">
-                            <h3 className="font-serif text-[22px] font-medium leading-snug text-[#F4F4F5]">
-                              {box.name[lang]}
-                            </h3>
-                            <span className="shrink-0 whitespace-nowrap text-[16px] font-bold text-[#E5C185]">
-                              {box.price.toLocaleString("ru-RU")} MDL
-                            </span>
-                          </div>
-                          <SwapBlock
-                            swapKey={`sum-${box.id}-${lang}`}
-                            className="mt-2"
+                    return (
+                      <motion.div
+                        key={box.id}
+                        initial={{ opacity: 0, y: 16 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, amount: 0.15 }}
+                        transition={{
+                          duration: 0.65,
+                          delay: idx * 0.06,
+                          ease: EASE,
+                        }}
+                        className={spanClass}
+                      >
+                        <LuxeCard className="h-full">
+                          <article
+                            onClick={() => setSelectedBox(box)}
+                            className="group/box flex h-full cursor-pointer flex-col"
                           >
-                            <p className="text-[13.5px] leading-relaxed text-[#A1A1AA]">
-                              {box.shortSummary[lang]}
-                            </p>
-                          </SwapBlock>
-                        </div>
+                            <div
+                              className={`relative w-full overflow-hidden bg-[#0C0C0E] ${
+                                isWide
+                                  ? "aspect-[16/10] lg:aspect-[16/9]"
+                                  : "aspect-[4/3]"
+                              }`}
+                            >
+                              <Image
+                                src={box.image}
+                                alt={box.name[lang]}
+                                fill
+                                sizes={
+                                  isWide
+                                    ? "(max-width: 1024px) 92vw, 640px"
+                                    : "(max-width: 1024px) 92vw, 440px"
+                                }
+                                className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover/box:scale-105"
+                              />
+                              <div className="absolute inset-0 bg-gradient-to-t from-[#151518] via-[#151518]/15 to-transparent" />
 
-                        <button
-                          type="button"
-                          onClick={() => setSelectedBox(box)}
-                          className="mt-5 flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/[0.1] bg-white/[0.03] px-4 text-[13.5px] font-semibold text-[#F4F4F5] transition-all duration-200 hover:border-[#E5C185]/60 hover:bg-[#E5C185] hover:text-[#0C0C0E] active:scale-[0.98]"
-                        >
-                          <SwapText swapKey={`det-${lang}`}>
-                            {t.catalog.detailsBtn}
-                          </SwapText>
-                        </button>
-                      </div>
-                    </motion.article>
-                  ))}
+                              {/* Index + optional badge */}
+                              <div className="absolute inset-x-4 top-4 flex items-center justify-between">
+                                <span className="rounded-full border border-white/[0.12] bg-[#0C0C0E]/65 px-2.5 py-0.5 text-[10.5px] font-medium tracking-[0.1em] text-[#A1A1AA] backdrop-blur-md">
+                                  0{idx + 1}
+                                </span>
+                                {box.tag && (
+                                  <span className="rounded-full border border-[#E5C185]/35 bg-[#0C0C0E]/75 px-3 py-1 text-[11px] font-medium tracking-[0.04em] text-[#E5C185] backdrop-blur-md">
+                                    <SwapText swapKey={`tag-${box.id}-${lang}`}>
+                                      {box.tag[lang]}
+                                    </SwapText>
+                                  </span>
+                                )}
+                              </div>
+
+                              {/* Recessed hover pill (rauno.me/craft touch) */}
+                              <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
+                                <span className="inline-flex translate-y-2 items-center gap-1.5 rounded-full border border-[#E5C185]/35 bg-[#0C0C0E]/85 px-3.5 py-1.5 text-[11.5px] font-medium text-[#E5C185] opacity-0 backdrop-blur-md transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover/box:translate-y-0 group-hover/box:opacity-100">
+                                  <span>{t.catalog.detailsBtn}</span>
+                                  <ArrowUpRight className="h-3.5 w-3.5" />
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
+                              <div>
+                                <div className="flex items-baseline justify-between gap-3">
+                                  <h3 className="font-serif text-[23px] font-medium leading-snug text-[#F4F4F5] transition-colors group-hover/box:text-[#E5C185]">
+                                    {box.name[lang]}
+                                  </h3>
+                                  <span className="shrink-0 whitespace-nowrap text-[16px] font-bold text-[#E5C185]">
+                                    {box.price.toLocaleString("ru-RU")} MDL
+                                  </span>
+                                </div>
+                                <SwapBlock
+                                  swapKey={`sum-${box.id}-${lang}`}
+                                  className="mt-2"
+                                >
+                                  <p className="text-[13.5px] leading-relaxed text-[#A1A1AA]">
+                                    {box.shortSummary[lang]}
+                                  </p>
+                                </SwapBlock>
+                              </div>
+
+                              <div className="mt-5 flex items-center justify-between border-t border-white/[0.06] pt-3.5 text-[12.5px] font-medium text-[#A1A1AA] transition-colors group-hover/box:text-[#F4F4F5]">
+                                <SwapText swapKey={`det-${lang}`}>
+                                  {t.catalog.detailsBtn}
+                                </SwapText>
+                                <ArrowUpRight className="h-4 w-4 text-[#E5C185] transition-transform duration-200 group-hover/box:translate-x-0.5 group-hover/box:-translate-y-0.5" />
+                              </div>
+                            </div>
+                          </article>
+                        </LuxeCard>
+                      </motion.div>
+                    );
+                  })}
                 </motion.div>
               ) : (
                 <motion.div
                   key="empty"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  className="flex flex-col items-center rounded-[24px] border border-white/[0.08] bg-[#151518] px-6 py-14 text-center"
+                  className="flex flex-col items-center rounded-[26px] border border-white/[0.08] bg-[#151518] px-6 py-14 text-center"
                 >
                   <Gift className="h-8 w-8 text-[#E5C185]" />
                   <p className="mt-3 text-[15px] font-medium text-[#F4F4F5]">
@@ -364,7 +604,7 @@ export function LuxeGiftBoxPage() {
                       setCategory("all");
                       setBudget("all");
                     }}
-                    className="mt-4 inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl bg-[#E5C185] px-4 text-[13px] font-semibold text-[#0C0C0E]"
+                    className="mt-4 inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-full bg-[#E5C185] px-5 text-[13px] font-semibold text-[#0C0C0E]"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                     {t.catalog.emptyReset}
@@ -375,45 +615,68 @@ export function LuxeGiftBoxPage() {
           </div>
         </section>
 
-        {/* 4. Advantages (3 compact cards) */}
-        <section id="delivery" className="scroll-mt-24 py-12 sm:py-14">
-          <SwapBlock swapKey={`adv-h-${lang}`} className="mb-7">
-            <h2 className="font-serif text-[30px] font-medium text-[#F4F4F5] sm:text-[36px]">
-              {t.advantages.title}
-            </h2>
-          </SwapBlock>
+        {/* 4. Editorial Numbered Advantages Ledger */}
+        <section id="delivery" className="scroll-mt-24 py-10 sm:py-14">
+          <LuxeCard className="p-6 sm:p-9">
+            <div className="grid gap-8 lg:grid-cols-12">
+              <div className="lg:col-span-4">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E5C185]">
+                  Atelier Standard
+                </p>
+                <SwapBlock swapKey={`adv-h-${lang}`} className="mt-2.5">
+                  <h2 className="font-serif text-[30px] font-medium leading-tight text-[#F4F4F5] sm:text-[36px]">
+                    {t.advantages.title}
+                  </h2>
+                </SwapBlock>
+              </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            {t.advantages.items.map((adv, idx) => {
-              const Icon = advantageIcons[idx] ?? Gift;
-              return (
-                <motion.div
-                  key={idx}
-                  initial={{ opacity: 0, y: 14 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.25 }}
-                  transition={{ duration: 0.55, delay: idx * 0.08, ease: EASE }}
-                  className="rounded-2xl border border-white/[0.08] bg-[#151518] p-6 transition-colors hover:border-[#E5C185]/30"
-                >
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#E5C185]/25 bg-[#E5C185]/[0.08] text-[#E5C185]">
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <SwapBlock swapKey={`adv-${idx}-${lang}`} className="mt-4">
-                    <h3 className="text-[16px] font-semibold text-[#F4F4F5]">
-                      {adv.title}
-                    </h3>
-                    <p className="mt-2 text-[13.5px] leading-relaxed text-[#A1A1AA]">
-                      {adv.text}
-                    </p>
-                  </SwapBlock>
-                </motion.div>
-              );
-            })}
-          </div>
+              <div
+                onMouseLeave={() => setHoveredAdv(null)}
+                className="divide-y divide-white/[0.07] lg:col-span-8"
+              >
+                {t.advantages.items.map((adv, idx) => {
+                  const active = hoveredAdv === idx;
+                  return (
+                    <div
+                      key={idx}
+                      onMouseEnter={() => setHoveredAdv(idx)}
+                      className="relative grid gap-2 rounded-2xl px-4 py-5 first:pt-4 last:pb-4 sm:grid-cols-[56px_1fr]"
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="luxeAdvHover"
+                          transition={{
+                            type: "spring",
+                            stiffness: 360,
+                            damping: 32,
+                          }}
+                          className="pointer-events-none absolute inset-0 rounded-2xl bg-[#E5C185]/[0.05]"
+                        />
+                      )}
+                      <span className="relative z-10 font-serif text-[22px] italic text-[#E5C185]">
+                        0{idx + 1}
+                      </span>
+                      <SwapBlock
+                        swapKey={`adv-${idx}-${lang}`}
+                        className="relative z-10"
+                      >
+                        <h3 className="text-[16px] font-semibold text-[#F4F4F5]">
+                          {adv.title}
+                        </h3>
+                        <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#A1A1AA]">
+                          {adv.text}
+                        </p>
+                      </SwapBlock>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </LuxeCard>
         </section>
 
         {/* Reviews section */}
-        <section id="reviews" className="scroll-mt-24 py-10 sm:py-12">
+        <section id="reviews" className="scroll-mt-24 py-8 sm:py-12">
           <SwapBlock swapKey={`rev-h-${lang}`} className="mb-7">
             <h2 className="font-serif text-[30px] font-medium text-[#F4F4F5] sm:text-[36px]">
               {t.reviews.title}
@@ -422,37 +685,43 @@ export function LuxeGiftBoxPage() {
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {t.reviews.items.map((rev, idx) => (
-              <motion.figure
+              <motion.div
                 key={idx}
                 initial={{ opacity: 0, y: 14 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.55, delay: idx * 0.08, ease: EASE }}
-                className="flex flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#151518] p-6"
+                transition={{ duration: 0.6, delay: idx * 0.08, ease: EASE }}
               >
-                <div>
-                  <div className="flex gap-1" aria-label="5 / 5">
-                    {Array.from({ length: 5 }).map((_, s) => (
-                      <Star
-                        key={s}
-                        className="h-3.5 w-3.5 fill-[#E5C185] text-[#E5C185]"
-                      />
-                    ))}
-                  </div>
-                  <SwapBlock swapKey={`rev-t-${idx}-${lang}`} className="mt-4">
-                    <blockquote className="text-[14px] leading-relaxed text-[#F4F4F5]/90">
-                      «{rev.text}»
-                    </blockquote>
-                  </SwapBlock>
-                </div>
+                <LuxeCard className="h-full p-6">
+                  <figure className="flex h-full flex-col justify-between">
+                    <div>
+                      <div className="flex gap-1" aria-label="5 / 5">
+                        {Array.from({ length: 5 }).map((_, s) => (
+                          <Star
+                            key={s}
+                            className="h-3.5 w-3.5 fill-[#E5C185] text-[#E5C185]"
+                          />
+                        ))}
+                      </div>
+                      <SwapBlock
+                        swapKey={`rev-t-${idx}-${lang}`}
+                        className="mt-4"
+                      >
+                        <blockquote className="text-[14px] leading-relaxed text-[#F4F4F5]/90">
+                          «{rev.text}»
+                        </blockquote>
+                      </SwapBlock>
+                    </div>
 
-                <figcaption className="mt-5 border-t border-white/[0.07] pt-3.5 text-[12.5px]">
-                  <span className="block font-semibold text-[#F4F4F5]">
-                    {rev.name}
-                  </span>
-                  <span className="text-[#E5C185]/80">{rev.box}</span>
-                </figcaption>
-              </motion.figure>
+                    <figcaption className="mt-5 border-t border-white/[0.07] pt-3.5 text-[12.5px]">
+                      <span className="block font-semibold text-[#F4F4F5]">
+                        {rev.name}
+                      </span>
+                      <span className="text-[#E5C185]/80">{rev.box}</span>
+                    </figcaption>
+                  </figure>
+                </LuxeCard>
+              </motion.div>
             ))}
           </div>
         </section>
@@ -462,12 +731,12 @@ export function LuxeGiftBoxPage() {
       </main>
 
       {/* 6. Footer */}
-      <footer className="relative z-10 mt-6 border-t border-white/[0.07] bg-[#111114]">
+      <footer className="relative z-10 mt-6 border-t border-white/[0.07] bg-[#0F0F12]">
         <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-9 sm:px-6 md:flex-row md:items-center md:justify-between">
           <div>
             <div className="flex items-center gap-2.5">
               <LuxeLogo className="h-8 w-8" />
-              <span className="font-serif text-[17px] font-semibold tracking-[0.1em] text-[#F4F4F5]">
+              <span className="font-serif text-[17px] font-semibold tracking-[0.12em] text-[#F4F4F5]">
                 LUXE BOX
               </span>
             </div>
@@ -489,7 +758,7 @@ export function LuxeGiftBoxPage() {
               href={CONTACT.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-white/[0.1] bg-[#151518] px-4 text-[13px] font-medium text-[#F4F4F5] transition-colors hover:border-[#E5C185]/50"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/[0.1] bg-[#151518] px-5 text-[13px] font-medium text-[#F4F4F5] transition-colors hover:border-[#E5C185]/50"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -516,7 +785,7 @@ export function LuxeGiftBoxPage() {
               )}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#E5C185] px-4 text-[13px] font-semibold text-[#0C0C0E] transition-colors hover:bg-[#EED09D]"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#E5C185] px-5 text-[13px] font-semibold text-[#0C0C0E] transition-colors hover:bg-[#EED09D]"
             >
               <Send className="h-4 w-4" />
               <span>Telegram</span>
